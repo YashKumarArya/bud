@@ -1,0 +1,30 @@
+{
+  "name": "dub",
+  "version": "0.1.0",
+  "description": "Dub — Personal AI advisor with relational memory",
+  "module": "src/index.ts",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "bun run src/main.ts",
+    "serve": "bun run src/main.ts --server",
+    "dev:all": "bun run src/main.ts --all",
+    "db:up": "brew services start postgresql@14",
+    "db:stop": "brew services stop postgresql@14",
+    "db:create": "psql postgres -c 'CREATE DATABASE dub;'",
+    "docker:up": "docker compose up -d && ./scripts/setup.sh",
+    "docker:down": "docker compose down",
+    "typecheck": "bunx tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "chalk": "4",
+    "gpt-tokenizer": "^3.4.0",
+    "postgres": "^3.4.8"
+  }
+}

@@ -1,0 +1,60 @@
+# ─────────────────────────────────────────────
+# Dub — Production Docker Compose
+# Run anywhere: VPS, DigitalOcean, Hetzner, etc.
+#
+# Usage:
+#   docker compose up -d
+#   docker compose logs -f app
+# ─────────────────────────────────────────────
+
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      OLLAMA_URL: http://ollama:11434
+      MODEL: llama3.1:8b-instruct-q4_0
+      KEEP_ALIVE: 10m
+      DATABASE_URL: postgres://dub:dub@db:5432/dub
+      PORT: "3000"
+      MAX_CONTEXT_TOKENS: "8192"
+    depends_on:
+      db:
+        condition: service_healthy
+      ollama:
+        condition: service_started
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: dub
+      POSTGRES_PASSWORD: dub
+      POSTGRES_DB: dub
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dub -d dub"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    volumes:
+      - ollama_data:/root/.ollama
+    # Uncomment below for GPU support:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+
+volumes:
+  pgdata:
+  ollama_data:

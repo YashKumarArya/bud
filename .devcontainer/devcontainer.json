@@ -1,0 +1,40 @@
+{
+  "name": "Dub — Personal AI Advisor",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspace",
+
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "20"
+    }
+  },
+
+  "postCreateCommand": "curl -fsSL https://bun.sh/install | bash && export PATH=\"$HOME/.bun/bin:$PATH\" && bun install && curl -fsSL https://ollama.com/install.sh | sh",
+
+  "postStartCommand": "bash -c 'ollama serve &' && sleep 3 && ollama pull llama3.1:8b-instruct-q4_0",
+
+  "forwardPorts": [3000, 11434],
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-vscode.vscode-typescript-next",
+        "bradlc.vscode-tailwindcss",
+        "esbenp.prettier-vscode"
+      ],
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "zsh"
+      }
+    }
+  },
+
+  "remoteEnv": {
+    "OLLAMA_URL": "http://127.0.0.1:11434",
+    "MODEL": "llama3.1:8b-instruct-q4_0",
+    "KEEP_ALIVE": "10m",
+    "DATABASE_URL": "postgres://dub:dub@db:5432/dub",
+    "PORT": "3000",
+    "MAX_CONTEXT_TOKENS": "8192"
+  }
+}
